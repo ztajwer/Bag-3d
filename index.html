@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>STRAPPED — Premium School Bags</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0a;
+  --surface:#111111;
+  --border:#222222;
+  --white:#f5f5f0;
+  --off:#c8c8c0;
+  --muted:#555550;
+  --accent:#ffffff;
+  --dark:#050505;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-snap-type:y mandatory}
+body{
+  background:var(--bg);
+  color:var(--white);
+  font-family:'Playfair Display',serif;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* CURSOR */
+#cur{position:fixed;z-index:9999;width:10px;height:10px;background:#fff;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s;mix-blend-mode:difference}
+#cur-r{position:fixed;z-index:9998;width:36px;height:36px;border:1px solid rgba(255,255,255,0.4);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);transition:all .15s ease}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:#0a0a0a}
+::-webkit-scrollbar-thumb{background:#333}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.8rem 4rem;
+  border-bottom:1px solid transparent;
+  transition:border-color .4s,background .4s;
+  mix-blend-mode:normal;
+}
+nav.scrolled{border-color:var(--border);background:rgba(10,10,10,0.95);backdrop-filter:blur(10px)}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:.4em;color:var(--white)}
+.nav-links{display:flex;gap:3rem;list-style:none}
+.nav-links a{font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .3s}
+.nav-links a:hover{color:var(--white)}
+.nav-btn{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--bg);background:var(--white);padding:.7rem 1.8rem;border:none;cursor:none;transition:background .3s}
+.nav-btn:hover{background:var(--off)}
+
+/* SECTIONS */
+.section{
+  min-height:100vh;
+  scroll-snap-align:start;
+  position:relative;
+  display:flex;flex-direction:column;
+  justify-content:center;
+  overflow:hidden;
+}
+
+/* HERO */
+#hero{background:var(--dark)}
+.hero-canvas-wrap{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+}
+#hero-canvas{width:100%;height:100%;display:block}
+.hero-content{
+  position:relative;z-index:10;
+  padding:0 4rem;
+  pointer-events:none;
+}
+.hero-tag{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.5em;color:var(--muted);text-transform:uppercase;margin-bottom:1.5rem;opacity:0;animation:fadeUp 1s .4s forwards}
+h1.hero-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(5rem,14vw,16rem);
+  line-height:.88;
+  letter-spacing:.02em;
+  color:var(--white);
+  opacity:0;animation:fadeUp 1s .6s forwards;
+}
+h1.hero-title em{
+  font-family:'Playfair Display',serif;
+  font-style:italic;
+  font-size:.55em;
+  color:transparent;
+  -webkit-text-stroke:1px rgba(255,255,255,0.5);
+  display:block;
+}
+.hero-sub{
+  margin-top:2rem;max-width:420px;
+  font-size:1.05rem;line-height:1.8;color:var(--muted);font-weight:400;
+  opacity:0;animation:fadeUp 1s .85s forwards;
+}
+.hero-hint{
+  position:absolute;bottom:3rem;left:50%;transform:translateX(-50%);
+  font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.4em;
+  color:var(--muted);text-transform:uppercase;
+  display:flex;flex-direction:column;align-items:center;gap:.8rem;
+  opacity:0;animation:fadeUp 1s 1.2s forwards;
+}
+.hint-line{width:1px;height:60px;background:linear-gradient(to bottom,rgba(255,255,255,0.4),transparent);animation:scrollPulse 2s ease-in-out infinite}
+
+/* DRAG HINT */
+.drag-hint{
+  position:absolute;bottom:6rem;right:4rem;z-index:20;
+  font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.2em;
+  color:var(--muted);text-transform:uppercase;
+  display:flex;align-items:center;gap:.8rem;
+  opacity:0;animation:fadeUp 1s 1.5s forwards;
+}
+.drag-arrows{display:flex;gap:.3rem}
+.drag-arrows span{font-size:1rem;animation:wobble 1.5s ease-in-out infinite}
+.drag-arrows span:last-child{animation-delay:.15s}
+
+/* MARQUEE */
+.marquee-section{
+  height:70px;
+  scroll-snap-align:none;
+  background:var(--white);
+  display:flex;align-items:center;
+  overflow:hidden;border-top:1px solid #ddd;border-bottom:1px solid #ddd;
+}
+.mq-track{display:flex;white-space:nowrap;animation:mq 25s linear infinite}
+.mq-item{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.3em;color:var(--bg);padding:0 2.5rem}
+.mq-item span{color:#aaa}
+
+/* PRODUCT SECTION */
+#products{background:var(--surface)}
+#prod-canvas{position:absolute;inset:0;width:100%;height:100%}
+.prod-ui{
+  position:relative;z-index:10;
+  display:grid;grid-template-columns:1fr 1fr;
+  height:100vh;align-items:center;
+  padding:0 4rem;
+  pointer-events:none;
+}
+.prod-left{}
+.prod-label{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.4em;color:var(--muted);text-transform:uppercase;margin-bottom:1.5rem}
+.prod-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,5vw,6rem);line-height:1;letter-spacing:.03em;color:var(--white);margin-bottom:2rem}
+.prod-title em{font-family:'Playfair Display',serif;font-style:italic;color:var(--off);display:block;font-size:.65em}
+.prod-desc{font-size:1rem;line-height:1.9;color:var(--muted);max-width:380px;margin-bottom:3rem}
+.prod-specs{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem 2rem;margin-bottom:3rem}
+.spec-row{border-top:1px solid var(--border);padding-top:1rem}
+.spec-key{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem}
+.spec-val{font-size:1.1rem;color:var(--white)}
+.prod-btns{display:flex;gap:1rem;pointer-events:all}
+.btn-w{font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--bg);background:var(--white);padding:1rem 2.5rem;border:none;cursor:none;transition:background .3s,box-shadow .3s}
+.btn-w:hover{background:var(--off);box-shadow:0 0 30px rgba(255,255,255,0.15)}
+.btn-o{font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--white);background:transparent;padding:1rem 2.5rem;border:1px solid var(--border);cursor:none;transition:border-color .3s}
+.btn-o:hover{border-color:rgba(255,255,255,0.4)}
+.prod-right{display:flex;align-items:center;justify-content:flex-end}
+.anim-ctrl{
+  pointer-events:all;
+  display:flex;flex-direction:column;gap:.8rem;
+}
+.ctrl-btn{
+  font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--muted);background:transparent;
+  border:1px solid var(--border);padding:.7rem 1.4rem;cursor:none;
+  transition:all .3s;text-align:left;
+}
+.ctrl-btn:hover,.ctrl-btn.active{color:var(--white);border-color:rgba(255,255,255,0.4);background:rgba(255,255,255,0.05)}
+.ctrl-btn.active::before{content:'▶ '}
+
+/* FEATURES */
+#features{background:var(--bg)}
+#feat-canvas{position:absolute;inset:0;width:100%;height:100%}
+.feat-ui{position:relative;z-index:10;padding:8rem 4rem;height:100vh;display:flex;flex-direction:column;justify-content:center}
+.feat-label{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.4em;color:var(--muted);text-transform:uppercase;margin-bottom:3rem}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border)}
+.feat-card{background:var(--bg);padding:3.5rem;position:relative;overflow:hidden;transition:background .4s}
+.feat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--white);transform:scaleX(0);transform-origin:left;transition:transform .5s ease}
+.feat-card:hover{background:var(--surface)}
+.feat-card:hover::after{transform:scaleX(1)}
+.feat-num{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--muted);letter-spacing:.3em;margin-bottom:2rem}
+.feat-icon{font-size:2rem;margin-bottom:1.5rem;filter:grayscale(1)}
+.feat-title{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:.05em;color:var(--white);margin-bottom:1rem}
+.feat-body{font-size:.95rem;line-height:1.8;color:var(--muted)}
+
+/* COLLECTION */
+#collection{background:var(--surface)}
+#col-canvas{position:absolute;inset:0;width:100%;height:100%}
+.col-ui{position:relative;z-index:10;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:4rem}
+.col-label{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.4em;color:var(--muted);text-transform:uppercase;margin-bottom:2rem}
+.col-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(4rem,8vw,10rem);line-height:.9;letter-spacing:.02em;color:var(--white);margin-bottom:2rem}
+.col-title em{font-family:'Playfair Display',serif;font-style:italic;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,0.4);font-size:.75em}
+.col-sub{font-size:1rem;color:var(--muted);max-width:500px;line-height:1.8;margin-bottom:3rem}
+.col-cards{display:flex;gap:1rem;justify-content:center;pointer-events:all}
+.col-card{
+  background:var(--bg);border:1px solid var(--border);
+  padding:1.2rem 2rem;cursor:none;
+  font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--muted);transition:all .3s;
+}
+.col-card:hover{color:var(--white);border-color:rgba(255,255,255,0.3);background:rgba(255,255,255,0.05)}
+
+/* CTA */
+#cta-section{background:var(--white)}
+#cta-canvas{position:absolute;inset:0;width:100%;height:100%}
+.cta-ui{position:relative;z-index:10;height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 4rem}
+.cta-label{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.4em;color:#888;text-transform:uppercase;margin-bottom:2rem}
+.cta-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(5rem,11vw,13rem);line-height:.88;letter-spacing:.02em;color:var(--bg);margin-bottom:3rem}
+.cta-title em{font-family:'Playfair Display',serif;font-style:italic;color:transparent;-webkit-text-stroke:1px rgba(0,0,0,0.3);font-size:.7em;display:block}
+.cta-btns{display:flex;gap:1rem}
+.btn-dark{font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--white);background:var(--bg);padding:1.1rem 3rem;border:none;cursor:none;transition:background .3s}
+.btn-dark:hover{background:#222}
+.btn-dark-o{font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--bg);background:transparent;padding:1.1rem 3rem;border:1px solid #ccc;cursor:none;transition:border-color .3s}
+.btn-dark-o:hover{border-color:var(--bg)}
+
+/* FOOTER */
+footer{
+  position:relative;z-index:10;scroll-snap-align:none;
+  background:var(--dark);border-top:1px solid var(--border);
+  padding:3rem 4rem;display:flex;justify-content:space-between;align-items:center;
+}
+.foot-logo{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.4em;color:var(--muted)}
+.foot-copy{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--muted);letter-spacing:.1em}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes scrollPulse{0%,100%{opacity:.3;transform:scaleY(1)}50%{opacity:1;transform:scaleY(1.3)}}
+@keyframes wobble{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+@keyframes spin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+
+/* NOISE */
+body::after{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.02;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px}
+
+@media(max-width:768px){
+  nav{padding:1.5rem 2rem}
+  .nav-links{display:none}
+  .hero-content{padding:0 2rem}
+  .prod-ui{grid-template-columns:1fr;padding:0 2rem}
+  .prod-right{display:none}
+  .feat-grid{grid-template-columns:1fr}
+  .feat-ui{padding:5rem 2rem}
+  .col-ui{padding:2rem}
+  .cta-ui{padding:0 2rem}
+  footer{flex-direction:column;gap:1rem;padding:2rem}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<nav id="nav">
+  <div class="logo">STRAPPED</div>
+  <ul class="nav-links">
+    <li><a href="#products">Collection</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#collection">Studio</a></li>
+    <li><a href="#cta-section">Shop</a></li>
+  </ul>
+  <button class="nav-btn">Shop Now</button>
+</nav>
+<div style="height: 100px;"></div>
+<!-- ══ HERO ══ -->
+<section class="section" id="hero">
+  <div class="hero-canvas-wrap"><canvas id="hero-canvas"></canvas></div>
+  <div class="hero-content">
+    <div class="hero-tag">// Premium School Bags — Est. 2024</div>
+    <h1 class="hero-title">CARRY<br><em>Everything</em><br>BOLD</h1>
+    <p class="hero-sub">Engineered for the modern student. Drag & rotate the bag below. Watch it open. Watch it breathe.</p>
+  </div>
+  <div class="drag-hint">
+    <div class="drag-arrows"><span>←</span><span>→</span></div>
+    DRAG TO ROTATE
+  </div>
+  <div class="hero-hint">
+    SCROLL EXPLORE
+    <div class="hint-line"></div>
+  </div>
+</section>
+
+<!-- ══ MARQUEE ══ -->
+<div class="marquee-section">
+  <div class="mq-track" id="mq-track"></div>
+</div>
+
+<!-- ══ PRODUCT ══ -->
+<section class="section" id="products">
+  <canvas id="prod-canvas"></canvas>
+  <div class="prod-ui">
+    <div class="prod-left">
+      <div class="prod-label">// Model 01 — Obsidian Pro</div>
+      <h2 class="prod-title">THE BAG<br><em>Reimagined</em></h2>
+      <p class="prod-desc">30-litre capacity. Padded laptop sleeve. Ergonomic back system. Forged from military-grade ballistic nylon — built to last a decade.</p>
+      <div class="prod-specs">
+        <div class="spec-row"><div class="spec-key">Capacity</div><div class="spec-val">30 Litres</div></div>
+        <div class="spec-row"><div class="spec-key">Material</div><div class="spec-val">1680D Nylon</div></div>
+        <div class="spec-row"><div class="spec-key">Weight</div><div class="spec-val">0.9 kg</div></div>
+        <div class="spec-row"><div class="spec-key">Laptop</div><div class="spec-val">Up to 17"</div></div>
+      </div>
+      <div class="prod-btns">
+        <button class="btn-w">Add to Cart — $129</button>
+        <button class="btn-o">View 3D</button>
+      </div>
+    </div>
+    <div class="prod-right">
+      <div class="anim-ctrl">
+        <button class="ctrl-btn active" id="btn-rotate">Auto Rotate</button>
+        <button class="ctrl-btn" id="btn-open">Open Bag</button>
+        <button class="ctrl-btn" id="btn-close">Close Bag</button>
+        <button class="ctrl-btn" id="btn-explode">Explode View</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FEATURES ══ -->
+<section class="section" id="features">
+  <canvas id="feat-canvas"></canvas>
+  <div class="feat-ui">
+    <div class="feat-label">// Why STRAPPED — Four Pillars</div>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-num">01</div>
+        <div class="feat-icon">🎒</div>
+        <div class="feat-title">Zero Flex Back</div>
+        <p class="feat-body">Aircraft-grade aluminium frame with memory foam lumbar support. Your spine will thank you after 8 hours of campus life.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-num">02</div>
+        <div class="feat-icon">⚡</div>
+        <div class="feat-title">Fast Access</div>
+        <p class="feat-body">Top grab handle for quick lifts. Side mesh pockets sized for any bottle. Front quick-zip for essentials in under 2 seconds.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-num">03</div>
+        <div class="feat-icon">🔒</div>
+        <div class="feat-title">Secure Core</div>
+        <p class="feat-body">Hidden rear anti-theft pocket. YKK zippers rated to 50,000 cycles. RFID-blocking sleeve built into the frame divider.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ COLLECTION ══ -->
+<section class="section" id="collection">
+  <canvas id="col-canvas"></canvas>
+  <div class="col-ui">
+    <div class="col-label">// The Full Range</div>
+    <h2 class="col-title">THREE<br><em>Variants</em></h2>
+    <p class="col-sub">Same obsidian soul, three distinct silhouettes. Choose the volume that fits your world.</p>
+    <div class="col-cards">
+      <div class="col-card">Daypack 18L</div>
+      <div class="col-card">Standard 30L</div>
+      <div class="col-card">Expedition 45L</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CTA ══ -->
+<section class="section" id="cta-section">
+  <canvas id="cta-canvas"></canvas>
+  <div class="cta-ui">
+    <div class="cta-label">// Ready to carry it?</div>
+    <h2 class="cta-title">GET YOUR<br><em>Bag</em><br>TODAY</h2>
+    <div class="cta-btns">
+      <button class="btn-dark">Shop Collection</button>
+      <button class="btn-dark-o">Learn More</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-logo">STRAPPED</div>
+  <div class="foot-copy">© 2026 STRAPPED STUDIO — ALL RIGHTS RESERVED</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══════════════════════════════════════════════════════
+//  CURSOR
+// ══════════════════════════════════════════════════════
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+(function loop(){rx+=(mx-rx)*.15;ry+=(my-ry)*.15;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+  curR.style.left=rx+'px';curR.style.top=ry+'px';
+  requestAnimationFrame(loop)})();
+document.querySelectorAll('a,button,.col-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='18px';cur.style.height='18px';curR.style.width='55px';curR.style.height='55px'});
+  el.addEventListener('mouseleave',()=>{cur.style.width='10px';cur.style.height='10px';curR.style.width='36px';curR.style.height='36px'});
+});
+
+// ══════════════════════════════════════════════════════
+//  NAV SCROLL
+// ══════════════════════════════════════════════════════
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60)
+});
+
+// ══════════════════════════════════════════════════════
+//  MARQUEE
+// ══════════════════════════════════════════════════════
+const words=['SCHOOL BAG','DAYPACK','30 LITRES','BALLISTIC NYLON','STRAPPED','ERGONOMIC','YKK ZIPPERS','OBSIDIAN PRO'];
+const tr=document.getElementById('mq-track');
+let mh='';
+for(let i=0;i<4;i++) words.forEach(w=>mh+=`<div class="mq-item">${w} <span>—</span></div>`);
+tr.innerHTML=mh;
+
+// ══════════════════════════════════════════════════════
+//  SHARED THREE.JS HELPERS
+// ══════════════════════════════════════════════════════
+function makeRenderer(canvas){
+  const r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  r.setPixelRatio(Math.min(devicePixelRatio,2));
+  r.shadowMap.enabled=true;
+  r.shadowMap.type=THREE.PCFSoftShadowMap;
+  r.outputEncoding=THREE.sRGBEncoding;
+  return r;
+}
+function makeCamera(fov,aspect){
+  const c=new THREE.PerspectiveCamera(fov,aspect,.1,200);
+  return c;
+}
+
+// ══════════════════════════════════════════════════════
+//  BAG BUILDER  — realistic school backpack geometry
+// ══════════════════════════════════════════════════════
+function buildBag(scene, options={}){
+  const group=new THREE.Group();
+  const col=options.color||0x181818;
+  const emit=options.emissive||0x080808;
+  const wireCol=options.wireColor||0x444444;
+
+  // Materials
+  const matMain=new THREE.MeshStandardMaterial({color:col,roughness:.85,metalness:.05,
+    emissive:emit,emissiveIntensity:.2});
+  const matAccent=new THREE.MeshStandardMaterial({color:0x222222,roughness:.6,metalness:.3});
+  const matMetal=new THREE.MeshStandardMaterial({color:0x999999,roughness:.2,metalness:.9});
+  const matZip=new THREE.MeshStandardMaterial({color:0xbbbbbb,roughness:.3,metalness:.8});
+  const matFabric=new THREE.MeshStandardMaterial({color:0x141414,roughness:.95,metalness:0});
+  const matLight=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,metalness:0,
+    emissive:0xffffff,emissiveIntensity:.05});
+
+  // ── MAIN BODY ──
+  const bodyGeo=new THREE.BoxGeometry(2.4,3.2,.9,4,6,4);
+  // Round the corners via vertex displacement
+  const bPos=bodyGeo.attributes.position;
+  for(let i=0;i<bPos.count;i++){
+    const x=bPos.getX(i),y=bPos.getY(i),z=bPos.getZ(i);
+    const nx=x*(1-Math.abs(y)*.06);
+    bPos.setXYZ(i,nx,y,z);
+  }
+  bPos.needsUpdate=true;
+  bodyGeo.computeVertexNormals();
+  const body=new THREE.Mesh(bodyGeo,matMain);
+  body.position.y=0;
+  body.castShadow=body.receiveShadow=true;
+  group.add(body);
+
+  // ── FRONT POCKET ──
+  const fpGeo=new THREE.BoxGeometry(2,1.4,.22,3,3,2);
+  const fpPos=fpGeo.attributes.position;
+  for(let i=0;i<fpPos.count;i++){
+    const x=fpPos.getX(i),y=fpPos.getY(i);
+    fpPos.setX(i,x*(1-Math.abs(y)*.08));
+  }
+  fpPos.needsUpdate=true;
+  fpGeo.computeVertexNormals();
+  const fp=new THREE.Mesh(fpGeo,matFabric);
+  fp.position.set(0,-.6,.57);
+  fp.castShadow=true;
+  group.add(fp);
+
+  // ── TOP FLAP (opens/closes) ──
+  const flapGroup=new THREE.Group();
+  flapGroup.position.set(0,1.6,.0);// pivot at top of bag
+  const flapGeo=new THREE.BoxGeometry(2.4,1.2,.12);
+  const flapMesh=new THREE.Mesh(flapGeo,matMain);
+  flapMesh.position.set(0,-.6,.38);// offset so it sits on front
+  flapMesh.castShadow=true;
+  flapGroup.add(flapMesh);
+
+  // Flap stitch line
+  const stitchGeo=new THREE.TorusGeometry(.85,.015,6,40,Math.PI*.9);
+  const stitch=new THREE.Mesh(stitchGeo,matLight);
+  stitch.position.set(0,-.58,.44);stitch.rotation.z=Math.PI/2;
+  flapGroup.add(stitch);
+
+  group.add(flapGroup);
+  group.userData.flap=flapGroup;
+
+  // ── ZIPPER ON FLAP ──
+  const zipTrackGeo=new THREE.TorusGeometry(.8,.025,6,40,Math.PI*.85);
+  const zipTrack=new THREE.Mesh(zipTrackGeo,matZip);
+  zipTrack.position.set(0,1.0,.5);zipTrack.rotation.z=Math.PI/2;
+  group.add(zipTrack);
+
+  // Zipper pull
+  const pullGeo=new THREE.CylinderGeometry(.04,.04,.2,8);
+  const pull=new THREE.Mesh(pullGeo,matMetal);
+  pull.position.set(.8,.98,.52);pull.rotation.z=Math.PI/4;
+  group.add(pull);
+
+  // ── FRONT ZIP (small pocket) ──
+  const fzGeo=new THREE.TorusGeometry(.72,.02,6,40,Math.PI*.8);
+  const fz=new THREE.Mesh(fzGeo,matZip);
+  fz.position.set(0,-.55,.68);fz.rotation.z=Math.PI/2;
+  group.add(fz);
+  // pull
+  const fpull=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.15,8),matMetal);
+  fpull.position.set(-.72,-.53,.7);fpull.rotation.z=Math.PI/3;
+  group.add(fpull);
+
+  // ── TOP HANDLE ──
+  const hCurve=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-.4,1.7,-.05),
+    new THREE.Vector3(-.2,2.1,-.05),
+    new THREE.Vector3(.2,2.1,-.05),
+    new THREE.Vector3(.4,1.7,-.05),
+  ]);
+  const hGeo=new THREE.TubeGeometry(hCurve,20,.07,8,false);
+  const handle=new THREE.Mesh(hGeo,matAccent);
+  handle.castShadow=true;
+  group.add(handle);
+
+  // Handle attachment rings
+  [-1,1].forEach(s=>{
+    const rg=new THREE.TorusGeometry(.08,.025,8,16);
+    const rm=new THREE.Mesh(rg,matMetal);
+    rm.position.set(s*.4,1.65,-.05);rm.rotation.x=Math.PI/2;
+    group.add(rm);
+  });
+
+  // ── SHOULDER STRAPS ──
+  const strapMat=new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:.9,metalness:0});
+  function makeStrap(xOff){
+    const sg=new THREE.Group();
+    const curve=new THREE.CatmullRomCurve3([
+      new THREE.Vector3(xOff,1.4,-.35),
+      new THREE.Vector3(xOff*.6,.5,-.52),
+      new THREE.Vector3(xOff*.5,-.5,-.52),
+      new THREE.Vector3(xOff*.6,-1.5,-.45),
+    ]);
+    const tg=new THREE.TubeGeometry(curve,24,.1,8,false);
+    const tm=new THREE.Mesh(tg,strapMat);
+    tm.castShadow=true;
+    sg.add(tm);
+    // Adjustment buckle
+    const bucGeo=new THREE.BoxGeometry(.28,.12,.07);
+    const buc=new THREE.Mesh(bucGeo,matMetal);
+    buc.position.set(xOff*.55,-.2,-.52);
+    sg.add(buc);
+    return sg;
+  }
+  group.add(makeStrap(.6));
+  group.add(makeStrap(-.6));
+
+  // Strap top attachment points
+  [-1,1].forEach(s=>{
+    const ag=new THREE.BoxGeometry(.22,.1,.1);
+    const am=new THREE.Mesh(ag,matMetal);
+    am.position.set(s*.6,1.4,-.38);
+    group.add(am);
+  });
+
+  // ── BOTTOM PANEL ──
+  const botGeo=new THREE.BoxGeometry(2.4,.15,1.0);
+  const bot=new THREE.Mesh(botGeo,matAccent);
+  bot.position.set(0,-1.625,0);
+  bot.castShadow=bot.receiveShadow=true;
+  group.add(bot);
+
+  // Bottom feet
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>{
+    const fg=new THREE.CylinderGeometry(.06,.08,.06,8);
+    const fm=new THREE.Mesh(fg,matMetal);
+    fm.position.set(sx*.9,-1.71,sz*.35);
+    group.add(fm);
+  });
+
+  // ── LOGO PATCH ──
+  const patchGeo=new THREE.BoxGeometry(.6,.25,.02);
+  const patchMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.8,emissive:0xffffff,emissiveIntensity:.1});
+  const patch=new THREE.Mesh(patchGeo,patchMat);
+  patch.position.set(0,.2,.57);
+  group.add(patch);
+
+  // ── SIDE MESH POCKETS ──
+  [-1,1].forEach(s=>{
+    const smGeo=new THREE.BoxGeometry(.12,.9,.6);
+    const smMat=new THREE.MeshStandardMaterial({color:0x1c1c1c,roughness:.9,wireframe:false,transparent:true,opacity:.8});
+    const sm=new THREE.Mesh(smGeo,smMat);
+    sm.position.set(s*1.26,-.25,-.12);
+    group.add(sm);
+  });
+
+  // ── INTERIOR (visible when open) ──
+  const intGroup=new THREE.Group();
+  intGroup.visible=false;
+  const intGeo=new THREE.BoxGeometry(2.2,3.0,.7);
+  const intMat=new THREE.MeshStandardMaterial({color:0x2a2a2a,roughness:.95,metalness:0,side:THREE.BackSide});
+  const interior=new THREE.Mesh(intGeo,intMat);
+  interior.position.set(0,0,.02);
+  intGroup.add(interior);
+  // Laptop sleeve
+  const lsGeo=new THREE.BoxGeometry(1.9,2.5,.05);
+  const lsMat=new THREE.MeshStandardMaterial({color:0x333333,roughness:.9});
+  const ls=new THREE.Mesh(lsGeo,lsMat);
+  ls.position.set(0,0,-.3);
+  intGroup.add(ls);
+  group.add(intGroup);
+  group.userData.interior=intGroup;
+
+  scene.add(group);
+  return group;
+}
+
+// ══════════════════════════════════════════════════════
+//  SCENE BUILDER UTILITY
+// ══════════════════════════════════════════════════════
+function setupScene(canvasId,camPos,bgColor){
+  const canvas=document.getElementById(canvasId);
+  if(!canvas)return null;
+  const W=canvas.parentElement.offsetWidth||window.innerWidth;
+  const H=canvas.parentElement.offsetHeight||window.innerHeight;
+  const renderer=makeRenderer(canvas);
+  renderer.setSize(W,H);
+  const scene=new THREE.Scene();
+  scene.background=bgColor?new THREE.Color(bgColor):null;
+  if(!bgColor) scene.fog=new THREE.FogExp2(0x0a0a0a,.04);
+  const camera=makeCamera(50,W/H);
+  camera.position.set(...camPos);
+  camera.lookAt(0,0,0);
+  // Lights
+  const amb=new THREE.AmbientLight(0xffffff,.25);scene.add(amb);
+  const key=new THREE.DirectionalLight(0xffffff,1.5);
+  key.position.set(4,6,5);key.castShadow=true;
+  key.shadow.mapSize.set(1024,1024);scene.add(key);
+  const fill=new THREE.DirectionalLight(0xffffff,.4);fill.position.set(-5,2,-3);scene.add(fill);
+  const rim=new THREE.DirectionalLight(0xffffff,.6);rim.position.set(0,-4,-6);scene.add(rim);
+  // Floor
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),
+    new THREE.MeshStandardMaterial({color:0x0d0d0d,roughness:1,metalness:0}));
+  floor.rotation.x=-Math.PI/2;floor.position.y=-1.8;floor.receiveShadow=true;scene.add(floor);
+  // Grid
+  const grid=new THREE.GridHelper(20,30,0x222222,0x181818);
+  grid.position.y=-1.79;grid.material.transparent=true;grid.material.opacity=.6;scene.add(grid);
+  window.addEventListener('resize',()=>{
+    const w=canvas.parentElement.offsetWidth||window.innerWidth;
+    const h=canvas.parentElement.offsetHeight||window.innerHeight;
+    renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+  });
+  return{renderer,scene,camera};
+}
+
+// ══════════════════════════════════════════════════════
+//  HERO SCENE — drag-to-rotate bag with open/close auto anim
+// ══════════════════════════════════════════════════════
+(()=>{
+  const sc=setupScene('hero-canvas',[0,1,9]);
+  if(!sc)return;
+  const{renderer,scene,camera}=sc;
+
+  // Extra atmosphere lights
+  const pl1=new THREE.PointLight(0xffffff,.8,20);pl1.position.set(5,4,4);scene.add(pl1);
+  const pl2=new THREE.PointLight(0x888888,.4,15);pl2.position.set(-4,-2,-4);scene.add(pl2);
+
+  const bag=buildBag(scene,{color:0x111111,emissive:0x050505});
+  bag.position.y=-.3;
+
+  // Floating particles around bag
+  const pGeo=new THREE.BufferGeometry();
+  const pPos=new Float32Array(400*3);
+  for(let i=0;i<400;i++){
+    pPos[i*3]=(Math.random()-.5)*14;
+    pPos[i*3+1]=(Math.random()-.5)*10;
+    pPos[i*3+2]=(Math.random()-.5)*10;
+  }
+  pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
+  const particles=new THREE.Points(pGeo,new THREE.PointsMaterial({color:0x444444,size:.04,transparent:true,opacity:.6}));
+  scene.add(particles);
+
+  // Drag
+  let isDrag=false,lastX=0,rotY=0,targetRotY=0,rotX=0,targetRotX=0,autoRot=true;
+  const heroCanvas=document.getElementById('hero-canvas');
+  heroCanvas.addEventListener('mousedown',e=>{isDrag=true;lastX=e.clientX;autoRot=false;cur.style.width='16px';curR.style.width='50px'});
+  window.addEventListener('mouseup',()=>{isDrag=false;cur.style.width='10px';curR.style.width='36px'});
+  window.addEventListener('mousemove',e=>{
+    if(!isDrag)return;
+    const dx=e.clientX-lastX;
+    targetRotY+=dx*.012;lastX=e.clientX;
+  });
+  heroCanvas.addEventListener('touchstart',e=>{isDrag=true;lastX=e.touches[0].clientX;autoRot=false},{passive:true});
+  window.addEventListener('touchend',()=>isDrag=false);
+  window.addEventListener('touchmove',e=>{
+    if(!isDrag)return;
+    const dx=e.touches[0].clientX-lastX;
+    targetRotY+=dx*.012;lastX=e.touches[0].clientX;
+  },{passive:true});
+
+  // Auto animation sequence: rotate → open → close → rotate
+  let phase='rotate',phaseT=0,openT=0,isOpen=false;
+  const FLAP_CLOSED=0,FLAP_OPEN=-Math.PI*.75;
+
+  const clock=new THREE.Clock();
+  function animate(){
+    requestAnimationFrame(animate);
+    const dt=clock.getDelta(),t=clock.getElapsedTime();
+    phaseT+=dt;
+
+    if(autoRot){
+      if(phase==='rotate'&&phaseT>4){phase='opening';phaseT=0}
+      else if(phase==='opening'){
+        openT=Math.min(openT+dt*1.2,1);
+        bag.userData.flap.rotation.x=FLAP_CLOSED+(FLAP_OPEN-FLAP_CLOSED)*easeInOut(openT);
+        if(openT>=1){bag.userData.interior.visible=true;phase='open';phaseT=0}
+      }
+      else if(phase==='open'&&phaseT>2){phase='closing';phaseT=0}
+      else if(phase==='closing'){
+        openT=Math.max(openT-dt*1.2,0);
+        bag.userData.flap.rotation.x=FLAP_CLOSED+(FLAP_OPEN-FLAP_CLOSED)*easeInOut(openT);
+        if(openT<=0){bag.userData.interior.visible=false;phase='rotate';phaseT=0}
+      }
+      targetRotY+=dt*.4;
+    }
+
+    rotY+=(targetRotY-rotY)*.08;
+    rotX+=(targetRotX-rotX)*.08;
+    bag.rotation.y=rotY;
+    bag.rotation.x=rotX;
+    bag.position.y=-.3+Math.sin(t*.7)*.08;
+
+    // Light orbit
+    pl1.position.x=Math.cos(t*.3)*6;pl1.position.z=Math.sin(t*.3)*6;
+
+    particles.rotation.y=t*.03;
+
+    renderer.render(scene,camera);
+  }
+  animate();
+
+  function easeInOut(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+})();
+
+// ══════════════════════════════════════════════════════
+//  PRODUCT SCENE — interactive bag with controls
+// ══════════════════════════════════════════════════════
+(()=>{
+  const sc=setupScene('prod-canvas',[0,.5,10]);
+  if(!sc)return;
+  const{renderer,scene,camera}=sc;
+  const pl=new THREE.PointLight(0xffffff,1,18);pl.position.set(3,5,4);scene.add(pl);
+  const pl2=new THREE.PointLight(0x888888,.5,15);pl2.position.set(-4,0,-3);scene.add(pl2);
+
+  // Spotlight from above
+  const spot=new THREE.SpotLight(0xffffff,1.5,20,Math.PI*.15,.5);
+  spot.position.set(0,10,4);spot.target.position.set(0,0,0);scene.add(spot);scene.add(spot.target);
+
+  const bag=buildBag(scene,{color:0x0f0f0f});
+  bag.position.set(1.5,-.4,0);
+
+  // State
+  let autoRotate=true,openT=0,targetOpen=0,isExplode=false,explodeT=0,targetExplode=0;
+  const FLAP_OPEN=-Math.PI*.75;
+
+  // Control buttons
+  document.getElementById('btn-rotate').addEventListener('click',()=>{
+    autoRotate=!autoRotate;
+    document.getElementById('btn-rotate').textContent=autoRotate?'Stop Rotate':'Auto Rotate';
+  });
+  document.getElementById('btn-open').addEventListener('click',()=>{
+    targetOpen=1;bag.userData.interior.visible=true;
+    setActive('btn-open');
+  });
+  document.getElementById('btn-close').addEventListener('click',()=>{
+    targetOpen=0;setActive('btn-close');
+  });
+  document.getElementById('btn-explode').addEventListener('click',()=>{
+    targetExplode=targetExplode>0?0:1;setActive('btn-explode');
+  });
+  function setActive(id){
+    document.querySelectorAll('.ctrl-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  // Drag
+  let isDrag=false,lastX=0,rotY=0,targetRotY=0;
+  const pc=document.getElementById('prod-canvas');
+  pc.addEventListener('mousedown',e=>{isDrag=true;lastX=e.clientX;autoRotate=false});
+  window.addEventListener('mouseup',()=>isDrag=false);
+  window.addEventListener('mousemove',e=>{if(isDrag){targetRotY+=(e.clientX-lastX)*.012;lastX=e.clientX}});
+
+  // Explode: separate children
+  const origPos=[];
+  bag.children.forEach((c,i)=>{origPos.push(c.position.clone())});
+
+  const clock=new THREE.Clock();
+  function animate(){
+    requestAnimationFrame(animate);
+    const dt=clock.getDelta(),t=clock.getElapsedTime();
+    if(autoRotate) targetRotY+=dt*.5;
+    rotY+=(targetRotY-rotY)*.08;
+    bag.rotation.y=rotY;
+    bag.position.y=-.4+Math.sin(t*.6)*.06;
+
+    // Flap open/close
+    openT+=(targetOpen-openT)*.05;
+    bag.userData.flap.rotation.x=FLAP_OPEN*easeIO(openT);
+    if(openT<.05&&targetOpen===0) bag.userData.interior.visible=false;
+    else if(openT>.1) bag.userData.interior.visible=true;
+
+    // Explode
+    explodeT+=(targetExplode-explodeT)*.04;
+    bag.children.forEach((c,i)=>{
+      if(!origPos[i])return;
+      const op=origPos[i];
+      const dir=new THREE.Vector3(op.x,op.y-.5,op.z+.5).normalize();
+      c.position.lerpVectors(op,op.clone().add(dir.multiplyScalar(1.5)),easeIO(explodeT));
+    });
+
+    pl.position.x=Math.cos(t*.4)*5;pl.position.z=Math.sin(t*.4)*4;
+    renderer.render(scene,camera);
+  }
+  animate();
+  function easeIO(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+})();
+
+// ══════════════════════════════════════════════════════
+//  FEATURES SCENE — three floating bags
+// ══════════════════════════════════════════════════════
+(()=>{
+  const sc=setupScene('feat-canvas',[0,2,16]);
+  if(!sc)return;
+  const{renderer,scene,camera}=sc;
+  const pl=new THREE.PointLight(0xffffff,.8,20);pl.position.set(0,8,6);scene.add(pl);
+
+  const positions=[-5,-1.6,0,0,-.8,.2,5,-2,0];
+  const bags=[];
+  for(let i=0;i<3;i++){
+    const b=buildBag(scene,{color:i===1?0x1a1a1a:0x0d0d0d});
+    b.position.set(positions[i*3],positions[i*3+1],positions[i*3+2]);
+    b.scale.setScalar(i===1?.65:.5);
+    b.rotation.y=(i-1)*.5;
+    bags.push(b);
+  }
+
+  // Circular orbit rings
+  for(let i=0;i<3;i++){
+    const ring=new THREE.Mesh(
+      new THREE.TorusGeometry(1.4,.01,8,80),
+      new THREE.MeshBasicMaterial({color:0x333333,transparent:true,opacity:.4})
+    );
+    ring.rotation.x=Math.PI/2+i*.3;
+    ring.position.set(positions[i*3],positions[i*3+1]-.5,positions[i*3+2]);
+    scene.add(ring);
+  }
+
+  const clock=new THREE.Clock();
+  function animate(){
+    requestAnimationFrame(animate);
+    const t=clock.getElapsedTime();
+    bags.forEach((b,i)=>{
+      b.rotation.y=t*.3*(i===1?1:-1)+i;
+      b.position.y=positions[i*3+1]+Math.sin(t*.8+i*1.2)*.15;
+    });
+    renderer.render(scene,camera);
+  }
+  animate();
+})();
+
+// ══════════════════════════════════════════════════════
+//  COLLECTION SCENE — three bags in a row, slow spin
+// ══════════════════════════════════════════════════════
+(()=>{
+  const sc=setupScene('col-canvas',[0,0,14]);
+  if(!sc)return;
+  const{renderer,scene,camera}=sc;
+  const pl=new THREE.PointLight(0xffffff,1.2,25);pl.position.set(0,6,6);scene.add(pl);
+  const pl2=new THREE.PointLight(0x888888,.5,20);pl2.position.set(-6,0,-4);scene.add(pl2);
+
+  const sizes=[.45,.65,.52];
+  const xpos=[-4.5,0,4.5];
+  const bags=[];
+  xpos.forEach((x,i)=>{
+    const b=buildBag(scene,{color:i===1?0x1c1c1c:0x0e0e0e});
+    b.position.set(x,0,0);
+    b.scale.setScalar(sizes[i]);
+    bags.push(b);
+  });
+
+  // Spotlight on center bag
+  const sp=new THREE.SpotLight(0xffffff,2,20,Math.PI*.12,.5);
+  sp.position.set(0,8,4);scene.add(sp);
+
+  const clock=new THREE.Clock();
+  function animate(){
+    requestAnimationFrame(animate);
+    const t=clock.getElapsedTime();
+    bags.forEach((b,i)=>{
+      b.rotation.y=t*.25*(i===1?1.2:-1)+i;
+      b.position.y=Math.sin(t*.6+i)*.12;
+    });
+    renderer.render(scene,camera);
+  }
+  animate();
+})();
+
+// ══════════════════════════════════════════════════════
+//  CTA SCENE — single large bag, dramatic lighting
+// ══════════════════════════════════════════════════════
+(()=>{
+  const sc=setupScene('cta-canvas',[0,.5,11]);
+  if(!sc)return;
+  const{renderer,scene,camera}=sc;
+  // White background for CTA
+  scene.background=new THREE.Color(0xf5f5f0);
+  scene.fog=new THREE.FogExp2(0xf5f5f0,.03);
+
+  const amb=new THREE.AmbientLight(0xffffff,.6);scene.add(amb);
+  const pl=new THREE.DirectionalLight(0x111111,1.8);pl.position.set(4,8,5);pl.castShadow=true;scene.add(pl);
+  const fill=new THREE.DirectionalLight(0x333333,.5);fill.position.set(-4,-2,-3);scene.add(fill);
+
+  // Overwrite floor for white scene
+  scene.children.forEach(c=>{if(c.type==='Mesh'&&c.geometry.type==='PlaneGeometry')c.material.color.set(0xeeeeee)});
+  scene.children.forEach(c=>{if(c.type==='GridHelper')c.visible=false});
+
+  const bag=buildBag(scene,{color:0x111111,emissive:0x080808});
+  bag.position.set(3.5,-.2,0);
+
+  // Dramatic shadow plane
+  const sp=new THREE.Mesh(new THREE.PlaneGeometry(8,8),
+    new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.08}));
+  sp.rotation.x=-Math.PI/2;sp.position.y=-1.82;scene.add(sp);
+
+  let openT=0,opening=false,phase='wait',phaseT=0;
+  const clock=new THREE.Clock();
+  function animate(){
+    requestAnimationFrame(animate);
+    const dt=clock.getDelta(),t=clock.getElapsedTime();
+    phaseT+=dt;
+    if(phase==='wait'&&phaseT>2){phase='opening';phaseT=0}
+    else if(phase==='opening'){
+      openT=Math.min(openT+dt*.8,1);
+      bag.userData.flap.rotation.x=-Math.PI*.75*eIO(openT);
+      if(openT>=1){bag.userData.interior.visible=true;phase='open';phaseT=0}
+    }
+    else if(phase==='open'&&phaseT>2){phase='closing';phaseT=0}
+    else if(phase==='closing'){
+      openT=Math.max(openT-dt*.8,0);
+      bag.userData.flap.rotation.x=-Math.PI*.75*eIO(openT);
+      if(openT<=0){bag.userData.interior.visible=false;phase='wait';phaseT=0}
+    }
+    bag.rotation.y=t*.3;
+    bag.position.y=-.2+Math.sin(t*.7)*.07;
+    renderer.render(scene,camera);
+  }
+  animate();
+  function eIO(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+})();
+
+</script>
+</body>
+</html>
